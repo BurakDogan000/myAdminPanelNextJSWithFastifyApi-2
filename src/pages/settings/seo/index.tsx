@@ -18,13 +18,14 @@ import ComponentThemeFormInput from '@components/theme/form/inputs/input';
 import ComponentThemeFormInputTags from '@components/theme/form/inputs/tags';
 import { useDidMount, useEffectAfterDidMount } from '@library/react/hooks';
 import ComponentSpinnerDonut from '@components/elements/spinners/donut';
-import { useForm } from 'react-hook-form';
+import { Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SettingSchema } from 'schemas/setting.schema';
 import ComponentPageSettingsSEOHeader from '@components/pages/settings/seo/header';
 import { IActionWithPayload } from 'types/hooks';
 import { useToast } from '@hooks/toast';
 import { I18Util } from '@utils/i18.util';
+import { z } from 'zod';
 
 export type IPageSettingsSEOState = {
   langId: string;
@@ -94,7 +95,16 @@ export default function PageSettingsSEO() {
     ...initialState,
     langId: mainLangId,
   });
-  const form = useForm<IPageFormState>({
+  const formResolver = zodResolver(SettingSchema.putSeo) as Resolver<
+    IPageFormState,
+    any,
+    z.output<typeof SettingSchema.putSeo>
+  >;
+  const form = useForm<
+    IPageFormState,
+    any,
+    z.output<typeof SettingSchema.putSeo>
+  >({
     defaultValues: {
       ...initialFormState,
       seoContents: {
@@ -102,7 +112,7 @@ export default function PageSettingsSEO() {
         langId: mainLangId,
       },
     },
-    resolver: zodResolver(SettingSchema.putSeo),
+    resolver: formResolver,
   });
   const { showToast } = useToast();
   const [isPageLoaded, setIsPageLoaded] = useState(false);

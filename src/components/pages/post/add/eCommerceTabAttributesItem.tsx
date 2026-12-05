@@ -48,7 +48,7 @@ const ComponentPagePostAddECommerceTabAttributesItem = React.memo(
                     title={t('attribute')}
                     name={`eCommerce.attributes.${props.index}.attributeTermId`}
                     options={props.attributeTerms}
-                    onChange={(selectedItem, e) =>
+                    onChange={(selectedItem: string) =>
                       props.onChangeAttribute(props.item._id, selectedItem)
                     }
                   />
@@ -112,7 +112,7 @@ const ComponentPagePostAddECommerceTabAttributesItem = React.memo(
                   options={props.variationTerms}
                   closeMenuOnSelect={false}
                   isMulti
-                  onChange={(selectedItem, e) =>
+                  onChange={(selectedItem: string[]) =>
                     props.onChangeAttributeVariationTerms(
                       props.item._id,
                       selectedItem

@@ -1,13 +1,9 @@
 import React, { useReducer } from 'react';
-import JoditEditor, {
-  IJoditEditorProps,
-  Jodit as JoditReact,
-} from 'jodit-react';
+import JoditEditor, { JoditEditorProps } from 'jodit-react';
 import ComponentThemeChooseImage from '@components/theme/chooseImage';
-import { Config } from 'jodit/types/config';
 import Spinner from 'react-bootstrap/Spinner';
 import { ImageSourceUtil } from '@utils/imageSource.util';
-import { IJodit } from 'jodit/types/types';
+import type { IJodit } from 'jodit/esm/types/jodit';
 import { useDidMount } from '@library/react/hooks';
 import { IActionWithPayload } from 'types/hooks';
 
@@ -56,11 +52,11 @@ const reducer = (state: IComponentState, action: IAction): IComponentState => {
 type IComponentProps = {
   hasAnError?: boolean;
   errorText?: string;
-} & Omit<IJoditEditorProps, 'config' | 'onBlur'>;
+} & Omit<JoditEditorProps, 'config' | 'onBlur'>;
 
 const ComponentInputRichTextbox = React.memo(
-  React.forwardRef<JoditReact, IComponentProps>((props, ref) => {
-    const configRef = React.useRef<Partial<Config>>({
+  React.forwardRef<IJodit, IComponentProps>((props, ref) => {
+    const configRef = React.useRef<JoditEditorProps['config']>({
       extraIcons: {
         gallery: `<i class="mdi mdi-folder-multiple-image"></i>`,
       },
@@ -91,7 +87,7 @@ const ComponentInputRichTextbox = React.memo(
           icon: 'gallery',
           text: 'Gallery Images',
           tooltip: 'Choose a image in gallery',
-          exec: (_view) => onClickChooseImage(_view as IJodit),
+          exec: (_view: IJodit) => onClickChooseImage(_view),
         },
       },
     });
@@ -141,16 +137,13 @@ const ComponentInputRichTextbox = React.memo(
           onHideModal={() => onHideGalleryModal()}
         />
         <React.Fragment>
-          {
-            // @ts-ignore
-            <JoditEditor
-              value={props.value}
-              className={props.className}
-              ref={ref}
-              config={configRef.current}
-              onBlur={(newValue) => props.onChange && props.onChange(newValue)}
-            />
-          }
+          <JoditEditor
+            value={props.value}
+            className={props.className}
+            ref={ref}
+            config={configRef.current}
+            onBlur={(newValue) => props.onChange && props.onChange(newValue)}
+          />
         </React.Fragment>
         {props.hasAnError ? (
           <div className="error-text">{props.errorText}</div>

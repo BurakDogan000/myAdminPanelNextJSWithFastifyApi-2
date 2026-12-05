@@ -15,13 +15,14 @@ import { setBreadCrumbState } from '@redux/features/breadCrumbSlice';
 import { EndPoints } from '@constants/endPoints';
 import ComponentThemeForm from '@components/theme/form';
 import { useDidMount, useEffectAfterDidMount } from '@library/react/hooks';
-import { useForm } from 'react-hook-form';
+import { Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SettingSchema } from 'schemas/setting.schema';
 import ComponentPageSettingsContactFormsItem from '@components/pages/settings/contact-forms/item';
 import ComponentPageSettingsContactFormsEditModal from '@components/pages/settings/contact-forms/editModal';
 import { IActionWithPayload } from 'types/hooks';
 import { useToast } from '@hooks/toast';
+import { z } from 'zod';
 
 type IPageState = {
   items: ISettingContactFormModel[];
@@ -81,9 +82,18 @@ export default function PageSettingsContactForms() {
   const sessionAuth = useAppSelector((state) => state.sessionState.auth);
 
   const [state, dispatch] = useReducer(reducer, initialState);
-  const form = useForm<IPageFormState>({
+  const formResolver = zodResolver(SettingSchema.putContactForm) as Resolver<
+    IPageFormState,
+    any,
+    z.output<typeof SettingSchema.putContactForm>
+  >;
+  const form = useForm<
+    IPageFormState,
+    any,
+    z.output<typeof SettingSchema.putContactForm>
+  >({
     defaultValues: initialFormState,
-    resolver: zodResolver(SettingSchema.putContactForm),
+    resolver: formResolver,
   });
   const { showToast } = useToast();
   const [isPageLoaded, setIsPageLoaded] = useState(false);

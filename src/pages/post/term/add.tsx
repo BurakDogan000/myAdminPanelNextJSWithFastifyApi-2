@@ -23,7 +23,7 @@ import ComponentThemeForm from '@components/theme/form';
 import { setIsPageLoadingState } from '@redux/features/pageSlice';
 import { useDidMount, useEffectAfterDidMount } from '@library/react/hooks';
 import ComponentSpinnerDonut from '@components/elements/spinners/donut';
-import { useForm } from 'react-hook-form';
+import { Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PostTermSchema } from 'schemas/postTerm.schema';
 import { IPostTermModel } from 'types/models/postTerm.model';
@@ -34,6 +34,7 @@ import { IActionWithPayload } from 'types/hooks';
 import { useToast } from '@hooks/toast';
 import ComponentThemeTabs from '@components/theme/tabs';
 import ComponentThemeTab from '@components/theme/tabs/tab';
+import { z } from 'zod';
 
 export type IPagePostTermAddState = {
   mainTabActiveKey: string;
@@ -162,7 +163,20 @@ export default function PagePostTermAdd(props: IPageProps) {
     ...initialState,
     langId: mainLangId,
   });
-  const form = useForm<IPagePostTermAddFormState>({
+  const formResolver = zodResolver(
+    queries._id ? PostTermSchema.putWithId : PostTermSchema.post
+  ) as unknown as Resolver<
+    IPagePostTermAddFormState,
+    any,
+    | z.output<typeof PostTermSchema.post>
+    | z.output<typeof PostTermSchema.putWithId>
+  >;
+  const form = useForm<
+    IPagePostTermAddFormState,
+    any,
+    | z.output<typeof PostTermSchema.post>
+    | z.output<typeof PostTermSchema.putWithId>
+  >({
     defaultValues: {
       ...initialFormState,
       typeId: queries.termTypeId,
@@ -173,9 +187,7 @@ export default function PagePostTermAdd(props: IPageProps) {
         langId: mainLangId,
       },
     },
-    resolver: zodResolver(
-      queries._id ? PostTermSchema.putWithId : PostTermSchema.post
-    ),
+    resolver: formResolver,
   });
   const { showToast } = useToast();
   const [isPageLoaded, setIsPageLoaded] = useState(false);

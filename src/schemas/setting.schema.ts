@@ -17,7 +17,7 @@ const schemaPath = object({
 });
 
 const schemaContactForm = object({
-  _id: string().optional(),
+  _id: string().min(1),
   title: string().min(1),
   name: string().min(1),
   key: string().min(1),
@@ -30,7 +30,7 @@ const schemaContactForm = object({
 });
 
 const schemaSocialMedia = object({
-  _id: string().optional(),
+  _id: string().min(1),
   key: string().min(1),
   title: string().default(''),
   url: string().default(''),

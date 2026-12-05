@@ -27,7 +27,7 @@ import {
   setBreadCrumbState,
 } from '@redux/features/breadCrumbSlice';
 import { useDidMount, useEffectAfterDidMount } from '@library/react/hooks';
-import { useForm } from 'react-hook-form';
+import { Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UserSchema } from 'schemas/user.schema';
 import ComponentPageUserAddHeader from '@components/pages/user/add/header';
@@ -38,6 +38,7 @@ import { IActionWithPayload } from 'types/hooks';
 import { useToast } from '@hooks/toast';
 import ComponentThemeTabs from '@components/theme/tabs';
 import ComponentThemeTab from '@components/theme/tabs/tab';
+import { z } from 'zod';
 
 export type IPageUserAddState = {
   mainTabActiveKey: string;
@@ -138,13 +139,24 @@ export default function PageUserAdd() {
   const queries = router.query as IPageQueries;
 
   const [state, dispatch] = useReducer(reducer, initialState);
-  const form = useForm<IPageFormState>({
+  const formResolver = zodResolver(
+    queries._id ? UserSchema.putWithId : UserSchema.post
+  ) as Resolver<
+    IPageFormState,
+    any,
+    z.output<typeof UserSchema.post> | z.output<typeof UserSchema.putWithId>
+  >;
+  const form = useForm<
+    IPageFormState,
+    any,
+    z.output<typeof UserSchema.post> | z.output<typeof UserSchema.putWithId>
+  >({
     defaultValues: {
       ...initialFormState,
       _id: queries._id ?? '',
       banDateEnd: new Date().getStringWithMask(DateMask.DATE),
     },
-    resolver: zodResolver(queries._id ? UserSchema.putWithId : UserSchema.post),
+    resolver: formResolver,
   });
   const prevRoleIdRef = React.useRef(initialFormState.roleId);
   const { showToast } = useToast();

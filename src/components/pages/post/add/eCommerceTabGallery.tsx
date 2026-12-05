@@ -13,8 +13,8 @@ const GalleryImage = React.memo(
           src={ImageSourceUtil.getUploadedImageSrc(imageProps.item)}
           alt={imageProps.item}
           className="post-image img-fluid"
-          layout="responsive"
-          objectFit="contain"
+          sizes="(min-width: 768px) 17vw, 100vw"
+          style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
           width={100}
           height={100}
         />

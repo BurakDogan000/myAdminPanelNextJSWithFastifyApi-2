@@ -22,7 +22,7 @@ import {
 import ComponentThemeForm from '@components/theme/form';
 import { useDidMount, useEffectAfterDidMount } from '@library/react/hooks';
 import ComponentSpinnerDonut from '@components/elements/spinners/donut';
-import { useForm } from 'react-hook-form';
+import { Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { NavigationSchema } from 'schemas/navigation.schema';
 import ComponentPageNavigationAddHeader from '@components/pages/navigation/add/header';
@@ -33,6 +33,7 @@ import { useToast } from '@hooks/toast';
 import ComponentThemeTabs from '@components/theme/tabs';
 import ComponentThemeTab from '@components/theme/tabs/tab';
 import ComponentThemeToolTipFormFieldErrors from '@components/theme/tooltip/formFieldErrors';
+import { z } from 'zod';
 
 export type IPageNavigationAddState = {
   items: IComponentInputSelectData<string>[];
@@ -153,7 +154,20 @@ export default function PageNavigationAdd() {
     ...initialState,
     langId: mainLangId,
   });
-  const form = useForm<IPageFormState>({
+  const formResolver = zodResolver(
+    queries._id ? NavigationSchema.putWithId : NavigationSchema.post
+  ) as unknown as Resolver<
+    IPageFormState,
+    any,
+    | z.output<typeof NavigationSchema.post>
+    | z.output<typeof NavigationSchema.putWithId>
+  >;
+  const form = useForm<
+    IPageFormState,
+    any,
+    | z.output<typeof NavigationSchema.post>
+    | z.output<typeof NavigationSchema.putWithId>
+  >({
     defaultValues: {
       ...initialFormState,
       _id: queries._id ?? '',
@@ -162,9 +176,7 @@ export default function PageNavigationAdd() {
         langId: mainLangId,
       },
     },
-    resolver: zodResolver(
-      queries._id ? NavigationSchema.putWithId : NavigationSchema.post
-    ),
+    resolver: formResolver,
   });
   const { showToast } = useToast();
   const [isPageLoaded, setIsPageLoaded] = useState(false);

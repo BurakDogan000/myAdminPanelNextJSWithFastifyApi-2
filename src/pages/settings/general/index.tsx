@@ -18,7 +18,7 @@ import { setBreadCrumbState } from '@redux/features/breadCrumbSlice';
 import ComponentThemeForm from '@components/theme/form';
 import { setIsPageLoadingState } from '@redux/features/pageSlice';
 import { useDidMount, useEffectAfterDidMount } from '@library/react/hooks';
-import { useForm } from 'react-hook-form';
+import { Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SettingSchema } from 'schemas/setting.schema';
 import ComponentPageSettingsGeneralTabGeneral from '@components/pages/settings/general/tabGeneral';
@@ -31,6 +31,7 @@ import ComponentThemeTabs from '@components/theme/tabs';
 import ComponentThemeTab from '@components/theme/tabs/tab';
 import Swal from 'sweetalert2';
 import { CacheService } from '@services/cache.service';
+import { z } from 'zod';
 
 export type IPageSettingsGeneralState = {
   panelLanguages: IComponentInputSelectData[];
@@ -115,12 +116,21 @@ export default function PageSettingsGeneral() {
     ...initialState,
     panelLanguages: SelectUtil.getPanelLanguages(),
   });
-  const form = useForm<IPageFormState>({
+  const formResolver = zodResolver(SettingSchema.putGeneral) as Resolver<
+    IPageFormState,
+    any,
+    z.output<typeof SettingSchema.putGeneral>
+  >;
+  const form = useForm<
+    IPageFormState,
+    any,
+    z.output<typeof SettingSchema.putGeneral>
+  >({
     defaultValues: {
       ...initialFormState,
       panelLangId: LocalStorageUtil.getLanguageId(),
     },
-    resolver: zodResolver(SettingSchema.putGeneral),
+    resolver: formResolver,
   });
   const { showToast, hideToast } = useToast();
   const [isPageLoaded, setIsPageLoaded] = useState(false);

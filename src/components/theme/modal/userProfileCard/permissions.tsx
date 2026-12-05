@@ -1,4 +1,4 @@
-import { IUserModel } from 'types/models/user.model';
+import { IUserGetResultService } from 'types/services/user.service';
 import { IPermissionGroup } from 'types/constants/permissionGroups';
 import { permissions } from '@constants/permissions';
 import { permissionGroups } from '@constants/permissionGroups';
@@ -42,7 +42,7 @@ const PermissionItem = React.memo((props: IPermission) => {
 });
 
 type IComponentProps = {
-  userInfo: IUserModel;
+  userInfo: IUserGetResultService;
 };
 
 const ComponentThemeUserProfileCardPermissions = React.memo(

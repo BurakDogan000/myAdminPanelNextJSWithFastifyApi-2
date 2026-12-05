@@ -21,7 +21,7 @@ import {
 import ComponentThemeForm from '@components/theme/form';
 import { useDidMount, useEffectAfterDidMount } from '@library/react/hooks';
 import { setIsPageLoadingState } from '@redux/features/pageSlice';
-import { useForm } from 'react-hook-form';
+import { Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LanguageSchema } from 'schemas/language.schema';
 import ComponentPageLanguageAddHeader from '@components/pages/language/add/header';
@@ -31,6 +31,7 @@ import { IActionWithPayload } from 'types/hooks';
 import { useToast } from '@hooks/toast';
 import ComponentThemeTabs from '@components/theme/tabs';
 import ComponentThemeTab from '@components/theme/tabs/tab';
+import { z } from 'zod';
 
 export type IPageLanguageAddState = {
   mainTabActiveKey: string;
@@ -109,14 +110,25 @@ export default function PageSettingLanguageAdd() {
   const queries = router.query as IPageQueries;
 
   const [state, dispatch] = useReducer(reducer, initialState);
-  const form = useForm<IPageFormState>({
+  const formResolver = zodResolver(
+    queries._id ? LanguageSchema.putWithId : LanguageSchema.post
+  ) as unknown as Resolver<
+    IPageFormState,
+    any,
+    | z.output<typeof LanguageSchema.post>
+    | z.output<typeof LanguageSchema.putWithId>
+  >;
+  const form = useForm<
+    IPageFormState,
+    any,
+    | z.output<typeof LanguageSchema.post>
+    | z.output<typeof LanguageSchema.putWithId>
+  >({
     defaultValues: {
       ...initialFormState,
       _id: queries._id ?? '',
     },
-    resolver: zodResolver(
-      queries._id ? LanguageSchema.putWithId : LanguageSchema.post
-    ),
+    resolver: formResolver,
   });
   const { showToast } = useToast();
   const [isPageLoaded, setIsPageLoaded] = useState(false);

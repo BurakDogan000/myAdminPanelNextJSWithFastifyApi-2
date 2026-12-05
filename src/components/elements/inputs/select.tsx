@@ -1,6 +1,5 @@
 import React from 'react';
-import Select, { ActionMeta } from 'react-select';
-import { StateManagerProps } from 'react-select/dist/declarations/src/useStateManager';
+import Select, { ActionMeta, Props as StateManagerProps } from 'react-select';
 
 export type IComponentInputSelectData<T = any> = {
   label: string;
@@ -13,40 +12,37 @@ export type IComponentInputSelectProps<T = any> = {
   options?: IComponentInputSelectData<T>[];
   hasAnError?: boolean;
   errorText?: string;
-  onChange?: (newValue: T[] | T, action: ActionMeta<T>) => void;
-} & Omit<StateManagerProps<T>, 'onChange' | 'options'>;
+  onChange?: (
+    newValue: T[] | T | null,
+    action: ActionMeta<IComponentInputSelectData<T>>
+  ) => void;
+} & Omit<
+  StateManagerProps<IComponentInputSelectData<T>>,
+  'onChange' | 'options'
+>;
 
 const ComponentInputSelect = React.memo(
   React.forwardRef<any, IComponentInputSelectProps>((props, ref) => {
-    const onChange = (
-      newValue: IComponentInputSelectData | IComponentInputSelectData[],
-      action: any
-    ) => {
-      if (props.onChange) {
-        let customNewValue;
-
-        if (Array.isArray(newValue)) {
-          customNewValue = newValue.map((data) => data.value);
-        } else {
-          customNewValue = newValue.value;
-        }
-
-        props.onChange(customNewValue, action);
-      }
-    };
-
     return (
       <div
         className={`theme-input static ${props.mainDivCustomClassName ?? ''}`}
       >
         <span className="label">{props.title}</span>
         <label className={`field ${props.hasAnError ? 'error' : ''}`}>
-          <Select
+          <Select<IComponentInputSelectData, boolean>
             className="custom-select"
             classNamePrefix="custom-select"
             {...props}
             ref={ref}
-            onChange={(newValue, action) => onChange(newValue, action)}
+            onChange={(newValue, action) => {
+              const customNewValue =
+                newValue === null
+                  ? null
+                  : 'value' in newValue
+                    ? newValue.value
+                    : newValue.map((data) => data.value);
+              props.onChange?.(customNewValue, action);
+            }}
           />
         </label>
         {props.hasAnError ? (
