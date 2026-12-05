@@ -25,7 +25,7 @@ import {
 import ComponentThemeForm from '@components/theme/form';
 import { useDidMount, useEffectAfterDidMount } from '@library/react/hooks';
 import ComponentSpinnerDonut from '@components/elements/spinners/donut';
-import { useForm } from 'react-hook-form';
+import { Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ComponentSchema } from 'schemas/component.schema';
 import ComponentPageComponentAddElementEditModal from '@components/pages/component/add/editElementModal';
@@ -37,6 +37,7 @@ import { IActionWithPayload } from 'types/hooks';
 import { useToast } from 'hooks/toast';
 import ComponentThemeTabs from '@components/theme/tabs';
 import ComponentThemeTab from '@components/theme/tabs/tab';
+import { z } from 'zod';
 
 export type IPageComponentAddState = {
   elementTypes: IComponentInputSelectData<ElementTypeId>[];
@@ -166,14 +167,25 @@ export default function PageComponentAdd() {
     componentTypes: SelectUtil.getComponentTypes(t),
     elementTypes: SelectUtil.getElementTypes(t),
   });
-  const form = useForm<IPageFormState>({
+  const formResolver = zodResolver(
+    queries._id ? ComponentSchema.putWithId : ComponentSchema.post
+  ) as unknown as Resolver<
+    IPageFormState,
+    any,
+    | z.output<typeof ComponentSchema.post>
+    | z.output<typeof ComponentSchema.putWithId>
+  >;
+  const form = useForm<
+    IPageFormState,
+    any,
+    | z.output<typeof ComponentSchema.post>
+    | z.output<typeof ComponentSchema.putWithId>
+  >({
     defaultValues: {
       ...initialFormState,
       _id: queries._id ?? '',
     },
-    resolver: zodResolver(
-      queries._id ? ComponentSchema.putWithId : ComponentSchema.post
-    ),
+    resolver: formResolver,
   });
   const { showToast } = useToast();
   const [isPageLoaded, setIsPageLoaded] = useState(false);

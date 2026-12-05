@@ -15,13 +15,14 @@ import { setBreadCrumbState } from '@redux/features/breadCrumbSlice';
 import ComponentThemeForm from '@components/theme/form';
 import { setIsPageLoadingState } from '@redux/features/pageSlice';
 import { useDidMount, useEffectAfterDidMount } from '@library/react/hooks';
-import { useForm } from 'react-hook-form';
+import { Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SettingSchema } from 'schemas/setting.schema';
 import ComponentPageSettingsSocialMediaItem from '@components/pages/settings/social-media/item';
 import ComponentPageSettingsSocialMediaEditModal from '@components/pages/settings/social-media/editModal';
 import { IActionWithPayload } from 'types/hooks';
 import { useToast } from '@hooks/toast';
+import { z } from 'zod';
 
 type IPageState = {
   items: ISettingSocialMediaModel[];
@@ -81,9 +82,18 @@ export default function PageSettingsSocialMedia() {
   const sessionAuth = useAppSelector((state) => state.sessionState.auth);
 
   const [state, dispatch] = useReducer(reducer, initialState);
-  const form = useForm<IPageFormState>({
+  const formResolver = zodResolver(SettingSchema.putSocialMedia) as Resolver<
+    IPageFormState,
+    any,
+    z.output<typeof SettingSchema.putSocialMedia>
+  >;
+  const form = useForm<
+    IPageFormState,
+    any,
+    z.output<typeof SettingSchema.putSocialMedia>
+  >({
     defaultValues: initialFormState,
-    resolver: zodResolver(SettingSchema.putSocialMedia),
+    resolver: formResolver,
   });
   const { showToast } = useToast();
   const [isPageLoaded, setIsPageLoaded] = useState(false);

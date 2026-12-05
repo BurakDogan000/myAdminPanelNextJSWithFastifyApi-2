@@ -1,3 +1,19 @@
+/**
+ * Next.js 16, özel/yerel IP adreslerine giden görsel optimizasyonunu varsayılan olarak engeller
+ * (SSRF koruması). API adresi localhost veya özel ağ IP'si (ör. 192.168.x.x) ise
+ * `next/image` ile yüklenen API görselleri 400 döner. Bu yüzden yalnızca API_HOST özel bir
+ * adres olduğunda izin verilir; remotePatterns zaten sadece API sunucusuna izin verir.
+ */
+const isPrivateHost = (host) =>
+  !!host &&
+  (host === 'localhost' ||
+    host.endsWith('.local') ||
+    /^127\./.test(host) ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+    host === '::1');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   env: {
@@ -12,9 +28,9 @@ const nextConfig = {
     runType: process.env.runType,
   },
   reactStrictMode: false,
-  swcMinify: true,
   images: {
     //unoptimized: true,
+    dangerouslyAllowLocalIP: isPrivateHost(process.env.API_HOST),
     remotePatterns: [
       {
         protocol: process.env.API_PROTOCOL,
@@ -23,6 +39,18 @@ const nextConfig = {
         pathname: '/uploads/**',
       },
     ],
+  },
+  sassOptions: {
+    // Bootstrap 5 ve compass-mixins hâlâ @import / global fonksiyonlar kullanıyor;
+    // bunların ürettiği yüzlerce uyarıyı sustur (kendi kodundaki hatalar yine görünür).
+    quietDeps: true,
+    silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'mixed-decls', 'slash-div'],
+  },
+  turbopack: {
+    resolveAlias: {
+      // Webpack döneminden kalan `~paket/...` yollarını (ör. font yolu değişkenleri) Turbopack'te de çöz.
+      '~*': '*',
+    },
   },
   async rewrites() {
     return [

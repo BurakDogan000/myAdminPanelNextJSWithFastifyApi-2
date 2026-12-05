@@ -36,7 +36,7 @@ import ComponentThemeForm from '@components/theme/form';
 import { setIsPageLoadingState } from '@redux/features/pageSlice';
 import { useDidMount, useEffectAfterDidMount } from '@library/react/hooks';
 import ComponentSpinnerDonut from '@components/elements/spinners/donut';
-import { useForm } from 'react-hook-form';
+import { Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import ComponentPagePostAddHeader from '@components/pages/post/add/header';
 import ComponentPagePostAddTabGeneral from '@components/pages/post/add/tabGeneral';
@@ -49,6 +49,7 @@ import { IActionWithPayload } from 'types/hooks';
 import { useToast } from '@hooks/toast';
 import ComponentThemeTabs from '@components/theme/tabs';
 import ComponentThemeTab from '@components/theme/tabs/tab';
+import { z } from 'zod';
 import { ComponentEndPointPermission } from '@constants/endPointPermissions/component.endPoint.permission';
 
 export type IPagePostAddState = {
@@ -265,7 +266,17 @@ export default function PagePostAdd() {
     langId: mainLangId,
   });
 
-  const form = useForm<IPageFormState>({
+  const postSchema = PostUtil.getSchema(queries.postTypeId, queries._id);
+  const formResolver = zodResolver(postSchema) as unknown as Resolver<
+    IPageFormState,
+    any,
+    z.output<ReturnType<typeof PostUtil.getSchema>>
+  >;
+  const form = useForm<
+    IPageFormState,
+    any,
+    z.output<ReturnType<typeof PostUtil.getSchema>>
+  >({
     defaultValues: {
       ...initialFormState,
       typeId: queries.postTypeId,
@@ -275,7 +286,7 @@ export default function PagePostAdd() {
         langId: mainLangId,
       },
     },
-    resolver: zodResolver(PostUtil.getSchema(queries.postTypeId, queries._id)),
+    resolver: formResolver,
   });
 
   const { showToast } = useToast();

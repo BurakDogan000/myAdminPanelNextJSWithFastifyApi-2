@@ -1,5 +1,5 @@
 import { Modal } from 'react-bootstrap';
-import { IUserModel } from 'types/models/user.model';
+import { IUserGetResultService } from 'types/services/user.service';
 import Image from 'next/image';
 import { ImageSourceUtil } from '@utils/imageSource.util';
 import { PermissionUtil } from '@utils/permission.util';
@@ -13,7 +13,7 @@ import ComponentThemeUserProfileCardPermissions from './permissions';
 type IComponentProps = {
   isShow: boolean;
   onClose: any;
-  userInfo: IUserModel;
+  userInfo: IUserGetResultService;
 };
 
 const ComponentThemeUserProfileCard = React.memo((props: IComponentProps) => {

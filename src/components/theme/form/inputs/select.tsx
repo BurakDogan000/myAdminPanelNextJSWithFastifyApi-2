@@ -27,7 +27,11 @@ const ComponentThemeFormInputSelect = React.memo((props: IComponentProps) => {
     form.watch(props.name);
   }
 
-  const getValue = (newValue: any) => {
+  const getValue = (newValue: string | number | (string | number)[] | null) => {
+    if (newValue === null) {
+      return null;
+    }
+
     if (props.isMulti) {
       if (Array.isArray(newValue)) {
         return newValue.map((item) =>
@@ -90,7 +94,9 @@ const ComponentThemeFormInputSelect = React.memo((props: IComponentProps) => {
         return (
           <ComponentInputSelect
             {...field}
-            onChange={(newValue, action) => field.onChange(getValue(newValue))}
+            onChange={(
+              newValue: string | number | (string | number)[] | null
+            ) => field.onChange(getValue(newValue))}
             {...omit(props, 'valueAsNumber', 'watch', 'control')}
             value={getOptionValue(
               props.options ?? [],

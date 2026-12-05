@@ -98,7 +98,7 @@ const ComponentPagePostAddECommerceTabVariationsItem = React.memo(
                             name={`eCommerce.variations.${props.index}.options.${index}.variationTermId`}
                             title={title}
                             options={options}
-                            onChange={(selectedItem, e) =>
+                            onChange={(selectedItem: string) =>
                               props.onChangeVariationOption(
                                 props.item._id,
                                 attribute._id,
